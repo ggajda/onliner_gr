@@ -1,0 +1,9 @@
+[package]
+name = "online-gr"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = { version = "0.37.0", features = ["default", "__screenshot"] }
+egui_extras = { version = "0.37.0", features = ["default", "image"] }
+env_logger = { version = "0.11.12", features = ["auto-color", "humantime"] }
