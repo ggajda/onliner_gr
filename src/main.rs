@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+mod key_writer;
 
 use crate::app::MainApp;
 use eframe::egui;
