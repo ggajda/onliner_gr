@@ -1,5 +1,7 @@
 use rand::{RngExt, rng};
 
+use enigo::{Enigo, Keyboard, Settings};
+
 use std::{
     sync::{
         Arc,
@@ -10,18 +12,26 @@ use std::{
     time::Duration,
 };
 
-pub fn write_on_screen(text: String, running: Arc<AtomicBool>, tx: Sender<bool>) {
+pub fn write_on(text: String, running: Arc<AtomicBool>, tx: Sender<char>) {
     thread::spawn(move || {
         let mut chars = text.chars();
         let mut new_rng = rng();
-        let mut left_hand = true;
+
+        // Initialize Enigo
+        let mut enigo = match Enigo::new(&Settings::default()) {
+            Ok(enigo) => enigo,
+            Err(err) => {
+                eprintln!("Enigo initialization error: {err}");
+                return;
+            }
+        };
 
         while running.load(Ordering::Relaxed) {
             let Some(c) = chars.next() else {
                 break;
             };
 
-            let delay = new_rng.random_range(150..=2500);
+            let delay = new_rng.random_range(150..=2000);
 
             thread::sleep(Duration::from_millis(delay));
 
@@ -29,14 +39,16 @@ pub fn write_on_screen(text: String, running: Arc<AtomicBool>, tx: Sender<bool>)
                 break;
             }
 
-            println!("{c}");
-
-            // Notify GUI about hand change
-            if tx.send(left_hand).is_err() {
+            // Type character into the active application
+            if let Err(err) = enigo.text(&c.to_string()) {
+                eprintln!("Keyboard error: {err}");
                 break;
             }
 
-            left_hand = !left_hand;
+            // Notify GUI
+            if tx.send(c).is_err() {
+                break;
+            }
         }
     });
 }
