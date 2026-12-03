@@ -38,6 +38,14 @@ fn main() -> eframe::Result {
         title.as_str(),
         options,
         Box::new(|cc| {
+            // let mut visuals = egui::Visuals::dark();
+
+            // visuals.window_fill = egui::Color32::from_rgb(25, 25, 25);
+            // visuals.panel_fill = egui::Color32::from_rgb(25, 25, 25);
+            // visuals.extreme_bg_color = egui::Color32::from_rgb(35, 35, 35);
+
+            // cc.egui_ctx.set_visuals(visuals);
+
             egui_extras::install_image_loaders(&cc.egui_ctx);
             Ok(Box::<MainApp>::default())
         }),

@@ -93,7 +93,7 @@ impl eframe::App for MainApp {
         let mut text_edit_focused = false;
 
         main_layout(ui, |ui| {
-            ui.heading("Przykładowy tekst:");
+            ui.heading(egui::RichText::new("Przykładowy tekst:").color(egui::Color32::WHITE));
 
             let response =
                 ui.add(egui::TextEdit::multiline(&mut self.text).desired_width(f32::INFINITY));
@@ -102,10 +102,11 @@ impl eframe::App for MainApp {
 
             ui.separator();
 
-            ui.heading("Wpisywany tekst:");
+            ui.heading(egui::RichText::new("Wpisywany tekst:").color(egui::Color32::WHITE));
 
             let output = egui::TextEdit::multiline(&mut self.output)
                 .desired_width(f32::INFINITY)
+                //.background_color(egui::Color32::from_rgb(35, 35, 35))
                 .desired_rows(5)
                 .interactive(false);
 
