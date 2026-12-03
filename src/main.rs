@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+mod body;
 mod key_writer;
 mod layout;
 
@@ -25,7 +26,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(icon_data)
-            .with_inner_size([250.0, 550.0])
+            .with_inner_size([250.0, 500.0])
             .with_position(egui::Pos2::new(0.0, 0.0))
             .with_minimize_button(false)
             .with_maximize_button(false),

@@ -1,1 +1,9 @@
+### Windows
+# Run
 upx --best --lzma target/release/online-gr.exe
+
+### Ubuntu
+# Install
+sudo apt install upx-ucl
+# Run
+upx --best --lzma target/x86_64-pc-windows-gnu/release/onliner-gr.exe
