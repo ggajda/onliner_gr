@@ -25,7 +25,7 @@ pub struct MainApp {
 impl Default for MainApp {
     fn default() -> Self {
         Self {
-            text: "Lorem ip".to_string(),
+            text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.".to_string(),
             output: String::new(),
             is_focused: false,
             is_editing: false,
