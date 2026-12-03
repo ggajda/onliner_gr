@@ -7,9 +7,11 @@ edition = "2024"
 eframe = { version = "0.37.0", features = ["default", "__screenshot"] }
 egui_extras = { version = "0.37.0", features = ["default", "image"] }
 enigo = "0.6.1"
-env_logger = { version = "0.11.12", features = ["auto-color", "humantime"] }
-image = { version = "0.25.10", features = ["jpeg"] }
+image = { version = "0.25.10", features = ["jpeg", "png"] }
 rand = "0.10.4"
+
+[build-dependencies]
+winres = "0.1.12"
 
 [profile.release]
 opt-level = 3

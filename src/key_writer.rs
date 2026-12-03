@@ -1,6 +1,5 @@
-use rand::{RngExt, rng};
-
 use enigo::{Enigo, Keyboard, Settings};
+use rand::{RngExt, rng};
 
 use std::{
     sync::{
@@ -9,12 +8,18 @@ use std::{
         mpsc::Sender,
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 pub fn write_on(text: String, running: Arc<AtomicBool>, tx: Sender<char>) {
+    // Nie uruchamiaj wątku dla pustego tekstu
+    if text.is_empty() {
+        return;
+    }
+
     thread::spawn(move || {
-        let mut chars = text.chars();
+        // Iterator cykliczny
+        let mut chars = text.chars().chain(std::iter::once(' ')).cycle();
         let mut new_rng = rng();
 
         // Initialize Enigo
@@ -27,13 +32,19 @@ pub fn write_on(text: String, running: Arc<AtomicBool>, tx: Sender<char>) {
         };
 
         while running.load(Ordering::Relaxed) {
-            let Some(c) = chars.next() else {
-                break;
-            };
+            let c = chars.next().unwrap();
 
-            let delay = new_rng.random_range(150..=2000);
+            let delay = new_rng.random_range(150..=1500);
+            let deadline = Instant::now() + Duration::from_millis(delay);
 
-            thread::sleep(Duration::from_millis(delay));
+            // Czekaj, ale kontroluj możliwość zatrzymania
+            while Instant::now() < deadline {
+                if !running.load(Ordering::Relaxed) {
+                    return;
+                }
+
+                thread::sleep(Duration::from_millis(10));
+            }
 
             if !running.load(Ordering::Relaxed) {
                 break;
