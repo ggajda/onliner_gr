@@ -11,18 +11,24 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub fn write_on(text: String, running: Arc<AtomicBool>, tx: Sender<char>) {
-    // Nie uruchamiaj wątku dla pustego tekstu
+pub enum WriterMessage {
+    Character(char),
+    ClearOutput,
+}
+
+pub fn write_on(text: String, running: Arc<AtomicBool>, tx: Sender<WriterMessage>) {
     if text.is_empty() {
         return;
     }
 
     thread::spawn(move || {
-        // Iterator cykliczny
-        let mut chars = text.chars().chain(std::iter::once(' ')).cycle();
-        let mut new_rng = rng();
+        let cycle_length = text.chars().count() + 1;
 
-        // Initialize Enigo
+        let mut chars = text.chars().chain(std::iter::once(' ')).cycle();
+
+        let mut new_rng = rng();
+        let mut char_count = 0;
+
         let mut enigo = match Enigo::new(&Settings::default()) {
             Ok(enigo) => enigo,
             Err(err) => {
@@ -37,7 +43,6 @@ pub fn write_on(text: String, running: Arc<AtomicBool>, tx: Sender<char>) {
             let delay = new_rng.random_range(150..=1500);
             let deadline = Instant::now() + Duration::from_millis(delay);
 
-            // Czekaj, ale kontroluj możliwość zatrzymania
             while Instant::now() < deadline {
                 if !running.load(Ordering::Relaxed) {
                     return;
@@ -50,15 +55,24 @@ pub fn write_on(text: String, running: Arc<AtomicBool>, tx: Sender<char>) {
                 break;
             }
 
-            // Type character into the active application
             if let Err(err) = enigo.text(&c.to_string()) {
                 eprintln!("Keyboard error: {err}");
                 break;
             }
 
-            // Notify GUI
-            if tx.send(c).is_err() {
+            if tx.send(WriterMessage::Character(c)).is_err() {
                 break;
+            }
+
+            char_count += 1;
+
+            // Koniec pełnego cyklu tekstu
+            if char_count == cycle_length {
+                char_count = 0;
+
+                if tx.send(WriterMessage::ClearOutput).is_err() {
+                    break;
+                }
             }
         }
     });

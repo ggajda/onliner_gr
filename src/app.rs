@@ -6,7 +6,7 @@ use std::sync::{
     mpsc,
 };
 
-use crate::key_writer::write_on;
+use crate::key_writer::{WriterMessage, write_on};
 use crate::layout::main_layout;
 
 pub struct MainApp {
@@ -19,7 +19,7 @@ pub struct MainApp {
     pub running: Option<Arc<AtomicBool>>,
 
     left_hand: bool,
-    image_receiver: Option<mpsc::Receiver<char>>,
+    image_receiver: Option<mpsc::Receiver<WriterMessage>>,
 }
 
 impl Default for MainApp {
@@ -37,6 +37,7 @@ impl Default for MainApp {
 }
 
 impl MainApp {
+    // Start automatic typing
     fn start_typing(&mut self) {
         if self.text.is_empty() || self.running.is_some() {
             return;
@@ -54,6 +55,7 @@ impl MainApp {
         self.image_receiver = Some(rx);
     }
 
+    // Stop automatic typing
     fn stop_typing(&mut self) {
         if let Some(running) = &self.running {
             running.store(false, Ordering::Relaxed);
@@ -80,12 +82,21 @@ impl eframe::App for MainApp {
 
         self.is_focused = focused;
 
-        // Receive characters
+        // Receive messages from writer thread
         if let Some(rx) = &self.image_receiver {
-            while let Ok(c) = rx.try_recv() {
-                self.output.push(c);
+            while let Ok(message) = rx.try_recv() {
+                match message {
+                    WriterMessage::Character(c) => {
+                        self.output.push(c);
 
-                self.left_hand = !self.left_hand;
+                        // Alternate hands
+                        self.left_hand = !self.left_hand;
+                    }
+
+                    WriterMessage::ClearOutput => {
+                        self.output.clear();
+                    }
+                }
             }
         }
 
@@ -93,25 +104,38 @@ impl eframe::App for MainApp {
         let mut text_edit_focused = false;
 
         main_layout(ui, |ui| {
-            ui.heading(egui::RichText::new("Przykładowy tekst:").color(egui::Color32::WHITE));
+            ui.heading(
+                egui::RichText::new("Przykładowy tekst:")
+                    .color(egui::Color32::from_rgb(180, 180, 180)),
+            );
 
-            let response =
-                ui.add(egui::TextEdit::multiline(&mut self.text).desired_width(f32::INFINITY));
+            // Input TextEdit
+            let response = ui.add(
+                egui::TextEdit::multiline(&mut self.text)
+                    .desired_width(f32::INFINITY)
+                    .desired_rows(3)
+                    .background_color(egui::Color32::from_rgb(35, 35, 35)),
+            );
 
             text_edit_focused = response.has_focus();
 
             ui.separator();
 
-            ui.heading(egui::RichText::new("Wpisywany tekst:").color(egui::Color32::WHITE));
+            ui.heading(
+                egui::RichText::new("Wpisywany tekst:")
+                    .color(egui::Color32::from_rgb(180, 180, 180)),
+            );
 
+            // Output TextEdit
             let output = egui::TextEdit::multiline(&mut self.output)
                 .desired_width(f32::INFINITY)
-                //.background_color(egui::Color32::from_rgb(35, 35, 35))
-                .desired_rows(5)
-                .interactive(false);
+                .desired_rows(3)
+                .interactive(false)
+                .background_color(egui::Color32::from_rgb(35, 35, 35));
 
             let response = ui.add(output);
 
+            // Scroll to the last character
             if !self.output.is_empty() {
                 response.scroll_to_me(Some(egui::Align::BOTTOM));
             }

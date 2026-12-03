@@ -32,7 +32,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
 
-    let title = format!("Online-GR v{}", env!("CARGO_PKG_VERSION"));
+    let title = format!("Onliner-GR v{}", env!("CARGO_PKG_VERSION"));
 
     eframe::run_native(
         title.as_str(),
